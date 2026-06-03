@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "VetSystem API",
+    "description": "Colección completa de endpoints para el sistema de clínica veterinaria",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "baseUrl", "value": "http://localhost" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service (8081)",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('token', json.token);",
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Token recibido', () => pm.expect(json.token).to.not.be.empty);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8081/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@vetsystem.com\",\"password\":\"Admin1234!\"}" }
+          }
+        },
+        {
+          "name": "Login Veterinario",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8081/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"vet@vetsystem.com\",\"password\":\"Admin1234!\"}" }
+          }
+        },
+        {
+          "name": "Registrar Usuario",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8081/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"nuevo@gmail.com\",\"password\":\"Nuevo1234!\",\"role\":\"CLIENTE\"}" }
+          }
+        },
+        {
+          "name": "Validar Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}:8081/api/auth/validate",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. User Service (8082)",
+      "item": [
+        {
+          "name": "Crear Perfil",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8082/api/users",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"authUserId\":5,\"nombres\":\"Pedro\",\"apellidos\":\"Soto\",\"telefono\":\"912345678\",\"direccion\":\"Av. Test 123\",\"role\":\"CLIENTE\",\"especialidad\":null}" }
+          }
+        },
+        { "name": "Listar Usuarios", "request": { "method": "GET", "url": "{{baseUrl}}:8082/api/users", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Listar Veterinarios", "request": { "method": "GET", "url": "{{baseUrl}}:8082/api/users/role/VETERINARIO", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "3. Patient Service (8083)",
+      "item": [
+        {
+          "name": "Registrar Mascota",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8083/api/patients",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Max\",\"especie\":\"perro\",\"raza\":\"Golden Retriever\",\"sexo\":\"MACHO\",\"fechaNacimiento\":\"2022-01-15\",\"pesoKg\":25.5,\"colorPelaje\":\"Dorado\",\"propietarioId\":4}" }
+          }
+        },
+        { "name": "Listar Mascotas", "request": { "method": "GET", "url": "{{baseUrl}}:8083/api/patients", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Mascotas por Propietario", "request": { "method": "GET", "url": "{{baseUrl}}:8083/api/patients/propietario/4", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "4. Appointment Service (8084)",
+      "item": [
+        {
+          "name": "Crear Cita",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8084/api/appointments",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pacienteId\":1,\"veterinarioId\":2,\"clienteId\":4,\"fechaHora\":\"2027-01-15T10:00:00\",\"motivo\":\"Control anual\",\"observaciones\":\"Primera visita del año\"}" }
+          }
+        },
+        { "name": "Listar Citas", "request": { "method": "GET", "url": "{{baseUrl}}:8084/api/appointments", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Confirmar Cita", "request": { "method": "PATCH", "url": "{{baseUrl}}:8084/api/appointments/1/estado?estado=CONFIRMADA", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "5. Medical Record (8085)",
+      "item": [
+        {
+          "name": "Crear Registro Médico",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8085/api/records",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pacienteId\":1,\"veterinarioId\":2,\"citaId\":1,\"sintomas\":\"Decaimiento y fiebre\",\"diagnostico\":\"Infección bacteriana leve\",\"tratamiento\":\"Antibiótico por 7 días\",\"temperaturaCelsius\":39.5,\"pesoKg\":28.0,\"tipoConsulta\":\"CONSULTA_GENERAL\"}" }
+          }
+        },
+        { "name": "Historia Clínica Mascota 1", "request": { "method": "GET", "url": "{{baseUrl}}:8085/api/records/paciente/1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "6. Inventory Service (8087)",
+      "item": [
+        { "name": "Listar Medicamentos", "request": { "method": "GET", "url": "{{baseUrl}}:8087/api/inventory", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Stock Bajo", "request": { "method": "GET", "url": "{{baseUrl}}:8087/api/inventory/stock-bajo", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Buscar Medicamento", "request": { "method": "GET", "url": "{{baseUrl}}:8087/api/inventory/buscar?nombre=Amox", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Recargar Stock", "request": { "method": "PATCH", "url": "{{baseUrl}}:8087/api/inventory/3/recargar?cantidad=20", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "7. Billing Service (8088)",
+      "item": [
+        {
+          "name": "Crear Factura",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}:8088/api/billing",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"clienteId\":4,\"citaId\":1,\"observaciones\":\"Pago consulta\",\"items\":[{\"descripcion\":\"Consulta General\",\"cantidad\":1,\"precioUnitario\":25000,\"tipo\":\"CONSULTA\"},{\"descripcion\":\"Amoxicilina 500mg x10\",\"cantidad\":10,\"precioUnitario\":1500,\"tipo\":\"MEDICAMENTO\"}]}" }
+          }
+        },
+        { "name": "Listar Facturas", "request": { "method": "GET", "url": "{{baseUrl}}:8088/api/billing", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Pagar Factura", "request": { "method": "PATCH", "url": "{{baseUrl}}:8088/api/billing/1/pagar?metodo=EFECTIVO", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "8. Report Service (8090)",
+      "item": [
+        { "name": "Resumen General", "request": { "method": "GET", "url": "{{baseUrl}}:8090/api/reports/resumen?generadoPor=1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Reporte Stock Bajo", "request": { "method": "GET", "url": "{{baseUrl}}:8090/api/reports/stock-bajo?generadoPor=1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    }
+  ]
+}

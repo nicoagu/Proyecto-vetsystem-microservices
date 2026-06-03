@@ -1,0 +1,20 @@
+# Maven
+target/
+*.class
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# PIDs de scripts
+*.pid
